@@ -1,0 +1,33 @@
+{{define "content"}}
+    <h1>Мои траты</h1>
+    {{if .}}
+        <table>
+            <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>Описание</th>
+                    <th>Сумма</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .}}
+                <tr>
+                    <td>{{.Date}}</td>
+                    <td>{{.Description}}</td>
+                    <td>{{.Amount}} ₽</td>
+                    <td>
+                        <a href="/expenses/edit?id={{.ID}}">✏️</a>
+                        <!-- Для удаления используем форму с методом POST и подтверждением -->
+                        <form method="POST" action="/expenses/delete?id={{.ID}}" style="display:inline;" onsubmit="return confirm('Удалить эту трату?');">
+                            <button type="submit" style="background:none; border:none; cursor:pointer; color:red;">🗑️</button>
+                        </form>
+                    </td>
+                </tr>
+                {{end}}
+            </tbody>
+        </table>
+    {{else}}
+        <p>Пока нет ни одной траты. <a href="/expenses/add">Добавить?</a></p>
+    {{end}}
+{{end}}

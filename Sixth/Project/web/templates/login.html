@@ -1,0 +1,15 @@
+{{define "content"}}
+    <h1>Вход</h1>
+    <form method="POST" action="/login">
+        <label>
+            Email:
+            <input type="email" name="email" required autocomplete="email">
+        </label>
+        <label>
+            Пароль:
+            <input type="password" name="password" required autocomplete="current-password">
+        </label>
+        <button type="submit">Войти</button>
+    </form>
+    <p>Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
+{{end}}

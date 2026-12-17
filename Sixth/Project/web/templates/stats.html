@@ -1,0 +1,93 @@
+{{define "content"}}
+    <h1>Статистика</h1>
+
+    <div class="filters">
+        <label>
+            Период с:
+            <input type="date" id="date_from">
+        </label>
+        <label>
+            по:
+            <input type="date" id="date_to">
+        </label>
+        <button type="button" id="apply-period">Применить</button>
+
+        <label>
+            Год:
+            <input type="number" id="year" min="2000" max="2100" value="">
+        </label>
+    </div>
+
+    <div class="charts">
+        <div>
+            <h2>По категориям</h2>
+            <canvas id="categoryChart" width="400" height="300"></canvas>
+        </div>
+        <div>
+            <h2>По месяцам</h2>
+            <canvas id="monthChart" width="400" height="300"></canvas>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        const monthNames = ['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+        let categoryChart, monthChart;
+
+        document.getElementById('year').value = new Date().getFullYear();
+
+        async function loadCategoryStats() {
+            const from = document.getElementById('date_from').value;
+            const to = document.getElementById('date_to').value;
+            const params = new URLSearchParams();
+            if (from) params.set('date_from', from);
+            if (to) params.set('date_to', to);
+
+            const res = await fetch('/api/stats/by-category?' + params.toString());
+            if (!res.ok) { alert('Ошибка загрузки статистики по категориям'); return; }
+            const data = await res.json();
+
+            const labels = data.map(d => d.category);
+            const values = data.map(d => d.total);
+
+            if (categoryChart) categoryChart.destroy();
+            categoryChart = new Chart(document.getElementById('categoryChart'), {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{ data: values, backgroundColor: [
+                        '#4e79a7','#f28e2b','#e15759','#76b7b2','#59a14f',
+                        '#edc948','#b07aa1','#ff9da7','#9c755f','#bab0ac'
+                    ]}]
+                },
+                options: { responsive: true }
+            });
+        }
+
+        async function loadMonthStats() {
+            const year = document.getElementById('year').value || new Date().getFullYear();
+            const res = await fetch('/api/stats/by-month?year=' + encodeURIComponent(year));
+            if (!res.ok) { alert('Ошибка загрузки статистики по месяцам'); return; }
+            const data = await res.json();
+
+            const labels = data.map(d => monthNames[d.month - 1]);
+            const values = data.map(d => d.total);
+
+            if (monthChart) monthChart.destroy();
+            monthChart = new Chart(document.getElementById('monthChart'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{ label: 'Сумма, ₽', data: values, backgroundColor: '#4e79a7' }]
+                },
+                options: { responsive: true, scales: { y: { beginAtZero: true } } }
+            });
+        }
+
+        document.getElementById('apply-period').addEventListener('click', loadCategoryStats);
+        document.getElementById('year').addEventListener('change', loadMonthStats);
+
+        loadCategoryStats();
+        loadMonthStats();
+    </script>
+{{end}}

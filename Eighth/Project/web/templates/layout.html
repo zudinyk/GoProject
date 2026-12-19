@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Учёт личных трат</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="/expenses">💰 Личные траты</a>
+            <nav class="main-nav">
+                {{if .User}}
+                    <a href="/expenses">Список трат</a>
+                    <a href="/expenses/add">Добавить трату</a>
+                    <a href="/stats">Статистика</a>
+                    <a href="/expenses/export">Экспорт CSV</a>
+                    <span class="user-email">{{.User.Email}}</span>
+                    <form method="POST" action="/logout" class="inline-form">
+                        <button type="submit" class="link-button">Выйти</button>
+                    </form>
+                {{else}}
+                    <a href="/login">Вход</a>
+                    <a href="/register">Регистрация</a>
+                {{end}}
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        {{template "content" .}}
+    </main>
+</body>
+</html>
